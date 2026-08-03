@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Weather App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.card{
+    width:380px;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 15px 30px rgba(0,0,0,.2);
+}
+
+h1{
+    color:#2196f3;
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #ddd;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:#2196f3;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    background:#1976d2;
+}
+
+.weather{
+    margin-top:25px;
+}
+
+.temp{
+    font-size:55px;
+    color:#ff9800;
+    font-weight:bold;
+}
+
+.info{
+    margin-top:15px;
+    text-align:left;
+}
+
+.info p{
+    margin:8px 0;
+    font-size:17px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<h1>🌤 Weather App</h1>
+
+<input type="number" id="lat" placeholder="Latitude เช่น 13.7563">
+
+<input type="number" id="lon" placeholder="Longitude เช่น 100.5018">
+
+<button onclick="getWeather()">ค้นหาสภาพอากาศ</button>
+
+<div class="weather" id="result"></div>
+
+</div>
+
+<script>
+
+async function getWeather(){
+
+    const lat=document.getElementById("lat").value;
+    const lon=document.getElementById("lon").value;
+
+    if(lat=="" || lon==""){
+        alert("กรุณากรอก Latitude และ Longitude");
+        return;
+    }
+
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+
+    try{
+
+        const response=await fetch(url);
+
+        const data=await response.json();
+
+        document.getElementById("result").innerHTML=`
+
+        <div class="temp">
+            ${data.current.temperature_2m} °C
+        </div>
+
+        <div class="info">
+            <p>📍 Latitude : ${lat}</p>
+            <p>📍 Longitude : ${lon}</p>
+            <p>💧 ความชื้น : ${data.current.relative_humidity_2m}%</p>
+            <p>💨 ความเร็วลม : ${data.current.wind_speed_10m} km/h</p>
+        </div>
+
+        `;
+
+    }catch(error){
+
+        document.getElementById("result").innerHTML=
+        "<p>เกิดข้อผิดพลาดในการดึงข้อมูล</p>";
+
+        console.log(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
